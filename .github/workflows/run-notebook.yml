@@ -11,4 +11,9 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
-      - run: jupyter nbconvert --to notebook --execute comparison-of-classification-regression-rnn.ipynb
+      - run: jupyter nbconvert --to markdown --execute --stdout comparison-of-classification-regression-rnn.ipynb
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: executed-notebook
+          path: comparison-of-classification-regression-rnn.nbconvert.ipynb
