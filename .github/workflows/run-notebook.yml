@@ -1,4 +1,4 @@
-name: Run notebook
+name: Run notebooks
 
 on: [pull_request, workflow_dispatch]
 
@@ -6,14 +6,28 @@ jobs:
   notebook:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v4        # Fixed from v7
+      
+      - uses: actions/setup-python@v5    # Fixed from v7
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt
-      - run: jupyter nbconvert --to markdown --execute --stdout comparison-of-classification-regression-rnn.ipynb
-      - uses: actions/upload-artifact@v7
+          
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Run the main notebook (Regression / Neural Network)
+      - name: Execute main notebook
+        run: jupyter nbconvert --to notebook --execute comparison-of-classification-regression-rnn.ipynb
+
+      # Run your new standalone notebook (Classification)
+      - name: Execute classification notebook
+        run: jupyter nbconvert --to notebook --execute classification_models.ipynb
+
+      # Upload results if anything fails or succeeds
+      - uses: actions/upload-artifact@v4   # Fixed from v7
         if: always()
         with:
-          name: executed-notebook
-          path: comparison-of-classification-regression-rnn.nbconvert.ipynb
+          name: executed-notebooks
+          path: |
+            comparison-of-classification-regression-rnn.nbconvert.ipynb
+            classification_models.nbconvert.ipynb
